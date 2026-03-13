@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aurora</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translateY(40px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes gentlePulse {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 1; }
+    }
+    @keyframes drawLine {
+      0% { stroke-dashoffset: 300; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes fadeScale {
+      0% { opacity: 0; transform: scale(0.85); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+    .anim-float { animation: floatUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; opacity: 0; }
+    .anim-float-d1 { animation-delay: 0.15s; }
+    .anim-float-d2 { animation-delay: 0.3s; }
+    .anim-float-d3 { animation-delay: 0.45s; }
+    .anim-float-d4 { animation-delay: 0.6s; }
+    .anim-float-d5 { animation-delay: 0.75s; }
+    .anim-fade-scale { animation: fadeScale 1s cubic-bezier(0.22, 1, 0.36, 1) forwards; opacity: 0; }
+    .flower-line { stroke-dasharray: 300; stroke-dashoffset: 300; animation: drawLine 2.5s ease forwards; }
+    .flower-line-d1 { animation-delay: 0.3s; }
+    .flower-line-d2 { animation-delay: 0.6s; }
+    .gentle-pulse { animation: gentlePulse 3s ease-in-out infinite; }
+    .gentle-pulse-d1 { animation-delay: 1s; }
+    .gentle-pulse-d2 { animation-delay: 2s; }
+    .shimmer-text {
+      background: linear-gradient(90deg, var(--text-color) 40%, var(--primary-color) 50%, var(--text-color) 60%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 4s linear infinite;
+    }
+    .aurora-card {
+      backdrop-filter: blur(12px);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+    }
+    .aurora-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 60px -15px rgba(168, 130, 200, 0.3);
+    }
+    .aurora-btn {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .aurora-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px -8px rgba(168, 130, 200, 0.5);
+    }
+    .aurora-btn::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 0; height: 0;
+      background: rgba(255,255,255,0.15);
+      border-radius: 50%;
+      transition: width 0.6s ease, height 0.6s ease, top 0.6s ease, left 0.6s ease;
+    }
+    .aurora-btn:hover::after {
+      width: 300px; height: 300px;
+      top: -100px; left: -100px;
+    }
+    .scroll-reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .scroll-reveal.visible { opacity: 1; transform: translateY(0); }
+
+    :root {
+      --bg-color: #FAF7FC;
+      --surface-color: #FFFFFF;
+      --text-color: #3D2B50;
+      --primary-color: #A882C8;
+      --secondary-color: #E8A4B8;
+    }
+  </style>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            'display': ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            'body': ['"DM Sans"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="aurora-app" class="w-full h-full overflow-auto" style="background-color: var(--bg-color); color: var(--text-color); font-family: 'DM Sans', system-ui, sans-serif;">
+  
+   <div class="fixed inset-0 pointer-events-none overflow-hidden" style="z-index: 0;">
+    <div class="absolute top-0 right-0 w-96 h-96 rounded-full gentle-pulse" style="background: radial-gradient(circle, rgba(168,130,200,0.12) 0%, transparent 70%); transform: translate(30%, -30%);"></div>
+    <div class="absolute bottom-0 left-0 w-80 h-80 rounded-full gentle-pulse gentle-pulse-d1" style="background: radial-gradient(circle, rgba(232,164,184,0.1) 0%, transparent 70%); transform: translate(-20%, 20%);"></div>
+    <div class="absolute top-1/2 left-1/2 w-64 h-64 rounded-full gentle-pulse gentle-pulse-d2" style="background: radial-gradient(circle, rgba(168,130,200,0.07) 0%, transparent 70%); transform: translate(-50%, -50%);"></div>
+   </div>
+   <div class="relative" style="z-index: 1;">
+    
+    <header>
+     <nav class="flex items-center justify-between px-6 md:px-12 py-5">
+      <div class="flex items-center gap-3 anim-float">
+    
+       <svg width="36" height="36" viewbox="0 0 36 36" fill="none">
+        <circle cx="18" cy="18" r="4" fill="var(--primary-color)" opacity="0.9" /> <path class="flower-line" d="M18 14 C18 8, 12 4, 18 1" stroke="var(--primary-color)" stroke-width="1.5" fill="none" stroke-linecap="round" /> <path class="flower-line flower-line-d1" d="M22 16 C26 14, 30 10, 34 14" stroke="var(--secondary-color)" stroke-width="1.5" fill="none" stroke-linecap="round" /> <path class="flower-line flower-line-d2" d="M14 16 C10 14, 6 10, 2 14" stroke="var(--secondary-color)" stroke-width="1.5" fill="none" stroke-linecap="round" /> <path class="flower-line" d="M18 22 C18 28, 14 32, 18 35" stroke="var(--primary-color)" stroke-width="1.5" fill="none" stroke-linecap="round" /> <circle cx="18" cy="1" r="2" fill="var(--primary-color)" opacity="0.5" /> <circle cx="34" cy="14" r="2" fill="var(--secondary-color)" opacity="0.5" /> <circle cx="2" cy="14" r="2" fill="var(--secondary-color)" opacity="0.5" />
+       </svg><span id="nav-logo-text" class="font-display text-2xl font-bold" style="color: var(--primary-color);">Aurora</span>
+      </div>
+      <div class="hidden md:flex items-center gap-8 anim-float anim-float-d1">
+       <a href="#features" class="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity" style="color: var(--text-color);">Recursos</a> <a href="#how-it-works" class="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity" style="color: var(--text-color);">Como Funciona</a> <a href="#mission" class="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity" style="color: var(--text-color);">Missão</a> <a href="#values" class="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity" style="color: var(--text-color);">Valores</a> <a href="#support" class="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity" style="color: var(--text-color);">Apoiar</a> <a href="#developer" class="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity" style="color: var(--text-color);">Desenvolvedor</a>
+      </div><button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg" style="color: var(--primary-color);" aria-label="Menu"> <i data-lucide="menu" style="width:24px;height:24px;"></i> </button>
+     </nav>
+     <div id="mobile-menu" class="hidden md:hidden px-6 pb-4">
+      <div class="rounded-2xl p-4 flex flex-col gap-3" style="background-color: var(--surface-color); box-shadow: 0 4px 20px rgba(168,130,200,0.1);">
+       <a href="#features" class="text-sm font-medium py-2 px-3 rounded-lg hover:bg-purple-50 transition-colors" style="color: var(--text-color);">Recursos</a> <a href="#how-it-works" class="text-sm font-medium py-2 px-3 rounded-lg hover:bg-purple-50 transition-colors" style="color: var(--text-color);">Como Funciona</a> <a href="#mission" class="text-sm font-medium py-2 px-3 rounded-lg hover:bg-purple-50 transition-colors" style="color: var(--text-color);">Missão</a> <a href="#values" class="text-sm font-medium py-2 px-3 rounded-lg hover:bg-purple-50 transition-colors" style="color: var(--text-color);">Valores</a> <a href="#support" class="text-sm font-medium py-2 px-3 rounded-lg hover:bg-purple-50 transition-colors" style="color: var(--text-color);">Apoiar</a> <a href="#developer" class="text-sm font-medium py-2 px-3 rounded-lg hover:bg-purple-50 transition-colors" style="color: var(--text-color);">Desenvolvedor</a>
+      </div>
+     </div>
+    </header>
+    <main>
+     <section class="px-6 md:px-12 pt-12 md:pt-20 pb-20 md:pb-32">
+      <div class="max-w-4xl mx-auto text-center">
+ 
+       <div class="anim-fade-scale mb-8 flex justify-center">
+        <svg width="80" height="80" viewbox="0 0 80 80" fill="none">
+         <circle cx="40" cy="40" r="6" fill="var(--primary-color)" opacity="0.8" /> <ellipse cx="40" cy="24" rx="8" ry="14" fill="var(--primary-color)" opacity="0.15" transform="rotate(0 40 40)" /> <ellipse cx="40" cy="24" rx="8" ry="14" fill="var(--secondary-color)" opacity="0.12" transform="rotate(72 40 40)" /> <ellipse cx="40" cy="24" rx="8" ry="14" fill="var(--primary-color)" opacity="0.15" transform="rotate(144 40 40)" /> <ellipse cx="40" cy="24" rx="8" ry="14" fill="var(--secondary-color)" opacity="0.12" transform="rotate(216 40 40)" /> <ellipse cx="40" cy="24" rx="8" ry="14" fill="var(--primary-color)" opacity="0.15" transform="rotate(288 40 40)" />
+        </svg>
+       </div>
+       <h1 id="hero-title" class="font-display font-bold anim-float anim-float-d1 shimmer-text leading-tight" style="font-size: calc(var(--base-font-size, 16) * 1px * 4); line-height:1.05; letter-spacing: -0.02em;">Aurora</h1>
+       <p id="hero-subtitle" class="font-display italic anim-float anim-float-d2 mt-4 md:mt-6" style="font-size: calc(var(--base-font-size, 16) * 1px * 1.5); color: var(--secondary-color);">Sempre alguém cuidando de você.</p>
+       <p id="hero-description" class="anim-float anim-float-d3 mt-6 md:mt-8 max-w-xl mx-auto leading-relaxed opacity-75" style="font-size: calc(var(--base-font-size, 16) * 1px * 1.05);">Segurança preventiva para seus deslocamentos diários. Aurora conecta você a pessoas de confiança em tempo real.</p>
+       <div class="anim-float anim-float-d5 mt-14 md:mt-20 flex justify-center">
+        <div class="relative w-64 md:w-72 rounded-3xl p-3" style="background-color: var(--surface-color); box-shadow: 0 30px 80px -20px rgba(168,130,200,0.25), 0 0 0 1px rgba(168,130,200,0.08);">
+         <div class="rounded-2xl overflow-hidden p-5" style="background: linear-gradient(180deg, var(--bg-color) 0%, var(--surface-color) 100%);">
+     
+          <div class="rounded-xl h-36 md:h-44 relative overflow-hidden" style="background: linear-gradient(135deg, rgba(168,130,200,0.08), rgba(232,164,184,0.08));">
+           <svg class="w-full h-full" viewbox="0 0 200 150" fill="none">
+            <path d="M20 120 Q60 80, 100 90 T180 40" stroke="var(--primary-color)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-dasharray="6 4" opacity="0.6" /> <circle cx="20" cy="120" r="6" fill="var(--secondary-color)" opacity="0.8" /> <circle cx="180" cy="40" r="6" fill="var(--primary-color)" opacity="0.8" /> <circle cx="180" cy="40" r="12" stroke="var(--primary-color)" stroke-width="1" fill="none" opacity="0.3">
+             <animate attributename="r" from="8" to="18" dur="2s" repeatcount="indefinite" />
+             <animate attributename="opacity" from="0.4" to="0" dur="2s" repeatcount="indefinite" />
+            </circle>  <line x1="0" y1="30" x2="200" y2="30" stroke="var(--text-color)" stroke-width="0.3" opacity="0.08" /> <line x1="0" y1="60" x2="200" y2="60" stroke="var(--text-color)" stroke-width="0.3" opacity="0.08" /> <line x1="0" y1="90" x2="200" y2="90" stroke="var(--text-color)" stroke-width="0.3" opacity="0.08" /> <line x1="0" y1="120" x2="200" y2="120" stroke="var(--text-color)" stroke-width="0.3" opacity="0.08" /> <line x1="50" y1="0" x2="50" y2="150" stroke="var(--text-color)" stroke-width="0.3" opacity="0.08" /> <line x1="100" y1="0" x2="100" y2="150" stroke="var(--text-color)" stroke-width="0.3" opacity="0.08" /> <line x1="150" y1="0" x2="150" y2="150" stroke="var(--text-color)" stroke-width="0.3" opacity="0.08" />
+           </svg>
+          </div>
+          <div class="mt-4 flex items-center gap-2">
+           <div class="w-2 h-2 rounded-full" style="background-color: #4ade80;"></div><span class="text-xs font-medium opacity-60">Trajeto sendo acompanhado</span>
+          </div>
+          <div class="mt-3 flex -space-x-2">
+           <div class="w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-bold text-white" style="border-color: var(--surface-color); background-color: var(--primary-color);">
+            M
+           </div>
+           <div class="w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-bold text-white" style="border-color: var(--surface-color); background-color: var(--secondary-color);">
+            J
+           </div>
+           <div class="w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-bold text-white" style="border-color: var(--surface-color); background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));">
+            A
+           </div>
+          </div>
+          <p class="mt-2 text-xs opacity-50">3 contatos acompanhando</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </section>
+     <section id="features" class="px-6 md:px-12 py-16 md:py-24 relative">
+      <div class="max-w-5xl mx-auto">
+       <h2 id="features-title" class="font-display font-bold text-center scroll-reveal" style="font-size: calc(var(--base-font-size, 16) * 1px * 2.2);">Como o Aurora protege você</h2>
+       <div class="mt-12 md:mt-16 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+        
+        <div class="aurora-card rounded-2xl p-7 scroll-reveal" style="background-color: var(--surface-color); border: 1px solid rgba(168,130,200,0.1);">
+         <div class="w-14 h-14 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, rgba(168,130,200,0.2), rgba(232,164,184,0.15));">
+          <i data-lucide="map-pin" style="width:24px;height:24px;color:var(--primary-color);"></i>
+         </div>
+         <h3 id="feature-1-title" class="font-display font-bold mt-5" style="font-size: calc(var(--base-font-size, 16) * 1px * 1.3);">Compartilhamento de Trajeto</h3>
+         <p id="feature-1-desc" class="mt-3 leading-relaxed opacity-65" style="font-size: calc(var(--base-font-size, 16) * 1px * 0.9);">Compartilhe sua localização em tempo real com pessoas de confiança durante seus deslocamentos.</p>
+        </div>
+        <div class="aurora-card rounded-2xl p-7 scroll-reveal" style="background-color: var(--surface-color); border: 1px solid rgba(168,130,200,0.1);">
+         <div class="w-14 h-14 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, rgba(168,130,200,0.2), rgba(232,164,184,0.15));">
+          <i data-lucide="users" style="width:24px;height:24px;color:var(--secondary-color);"></i>
+         </div>
+         <h3 id="feature-2-title" class="font-display font-bold mt-5" style="font-size: calc(var(--base-font-size, 16) * 1px * 1.3);">Rede de Confiança</h3>
+         <p id="feature-2-desc" class="mt-3 leading-relaxed opacity-65" style="font-size: calc(var(--base-font-size, 16) * 1px * 0.9);">Cadastre contatos que serão notificados automaticamente em caso de qualquer situação incomum.</p>
+        </div>
+        <div class="aurora-card rounded-2xl p-7 scroll-reveal" style="background-color: var(--surface-color); border: 1px solid rgba(168,130,200,0.1);">
+         <div class="w-14 h-14 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, rgba(168,130,200,0.2), rgba(232,164,184,0.15));">
+          <i data-lucide="bell" style="width:24px;height:24px;color:var(--primary-color);"></i>
+         </div>
+         <h3 id="feature-3-title" class="font-display font-bold mt-5" style="font-size: calc(var(--base-font-size, 16) * 1px * 1.3);">Alerta Inteligente</h3>
+         <p id="feature-3-desc" class="mt-3 leading-relaxed opacity-65" style="font-size: calc(var(--base-font-size, 16) * 1px * 0.9);">Sistema de alertas preventivos que identifica desvios de rota e situações que merecem atenção.</p>
+        </div>
+       </div>
+       <div class="mt-12 md:mt-16 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+        <div class="aurora-card rounded-2xl p-7 scroll-reveal" style="background-color: var(--surface-color); border: 1px solid rgba(168,130,200,0.1);">
+         <div class="w-14 h-14 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, rgba(232,164,184,0.2), rgba(168,130,200,0.15));">
+          <i data-lucide="clock" style="width:24px;height:24px;color:var(--secondary-color);"></i>
+         </div>
+         <h3 class="font-display font-bold mt-5" style="font-size: calc(var(--base-font-size, 16) * 1px * 1.3);">Confirmação de Chegada</h3>
+         <p class="mt-3 leading-relaxed opacity-65" style="font-size: calc(var(--base-font-size, 16) * 1px * 0.9);">Notifique seus contatos quando chegar com segurança ao destino com um clique.</p>
+        </div>
+        <div class="aurora-card rounded-2xl p-7 scroll-reveal" style="background-color: var(--surface-color); border: 1px solid rgba(168,130,200,0.1);">
+         <div class="w-14 h-14 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, rgba(232,164,184,0.2), rgba(168,130,200,0.15));">
+          <i data-lucide="alert-circle" style="width:24px;height:24px;color:var(--primary-color);"></i>
+         </div>
+         <h3 class="font-display font-bold mt-5" style="font-size: calc(var(--base-font-size, 16) * 1px * 1.3);">Botão de Emergência</h3>
+         <p class="mt-3 leading-relaxed opacity-65" style="font-size: calc(var(--base-font-size, 16) * 1px * 0.9);">Acesso rápido a botões SOS que alertam imediatamente seus contatos.</p>
+        </div>
+        <div class="aurora-card rounded-2xl p-7 scroll-reveal" style="background-color: var(--surface-color); border: 1px solid rgba(168,130,200,0.1);">
+         <div class="w-14 h-14 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, rgba(232,164,184,0.2), rgba(168,130,200,0.15));">
+          <i data-lucide="shield" style="width:24px;height:24px;color:var(--secondary-color);"></i>
+         </div>
+         <h3 class="font-display font-bold mt-5" style="font-size: calc(var(--base-font-size, 16) * 1px * 1.3);">Privacidade Garantida</h3>
+         <p class="mt-3 leading-relaxed opacity-65" style="font-size: calc(var(--base-font-size, 16) * 1px * 0.9);">Seus dados estão sempre protegidos com encriptação de ponta a ponta.</p>
+        </div>
+       </div>
+      </div>
+     </section>
+     <section id="how-it-works" class="px-6 md:px-12 py-16 md:py-24 relative">
+      <div class="max-w-4xl mx-auto">
+       <h2 id="how-it-works-title" class="font-display font-bold text-center scroll-reveal" style="font-size: calc(var(--base-font-size, 16) * 1px * 2.2);">3 Passos Simples</h2>
+       <div class="mt-12 md:mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="scroll-reveal">
+         <div class="flex flex-col items-center text-center">
+          <div class="w-16 h-16 rounded-full flex items-center justify-center font-display font-bold text-xl text-white mb-5" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));">
+           1
+          </div>
+          <h3 class="font-display font-bold" style="font-size: calc(var(--base-font-size, 16) * 1px * 1.2);">Baixe e Configure</h3>
+          <p class="mt-3 leading-relaxed opacity-70" style="font-size: calc(var(--base-font-size, 16) * 1px * 0.95);">Instale o Aurora e cadastre seus contatos de confiança rapidamente.</p>
+         </div>
+        </div>
+        <div class="scroll-reveal">
+         <div class="flex flex-col items-center text-center">
+          <div class="w-16 h-16 rounded-full flex items-center justify-center font-display font-bold text-xl text-white mb-5" style="background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));">
+           2
+          </div>
+          <h3 class="font-display font-bold" style="font-size: calc(var(--base-font-size, 16) * 1px * 1.2);">Compartilhe seu Trajeto</h3>
+          <p class="mt-3 leading-relaxed opacity-70" style="font-size: calc(var(--base-font-size, 16) * 1px * 0.95);">Ative o monitoramento quando começar seu deslocamento.</p>
+         </div>
+        </div>
+        <div class="scroll-reveal">
+         <div class="flex flex-col items-center text-center">
+          <div class="w-16 h-16 rounded-full flex items-center justify-center font-display font-bold text-xl text-white mb-5" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));">
+           3
+          </div>
+          <h3 class="font-display font-bold" style="font-size: calc(var(--base-font-size, 16) * 1px * 1.2);">Chegue com Segurança</h3>
+          <p class="mt-3 leading-relaxed opacity-70" style="font-size: calc(var(--base-font-size, 16) * 1px * 0.95);">Confirme sua chegada ou peça ajuda se precisar.</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </section>
+     <section id="mission" class="px-6 md:px-12 py-16 md:py-24">
+      <div class="max-w-3xl mx-auto text-center scroll-reveal">
+       <div class="rounded-3xl p-10 md:p-14 relative overflow-hidden" style="background-color: var(--surface-color); border: 1px solid rgba(168,130,200,0.1); box-shadow: 0 20px 60px -20px rgba(168,130,200,0.12);">
+        
+        <svg class="absolute top-4 left-4 opacity-20" width="40" height="40" viewbox="0 0 40 40" fill="none">
+         <circle cx="20" cy="20" r="3" fill="var(--primary-color)" /> <ellipse cx="20" cy="10" rx="5" ry="9" fill="var(--primary-color)" opacity="0.3" /> <ellipse cx="20" cy="10" rx="5" ry="9" fill="var(--secondary-color)" opacity="0.2" transform="rotate(72 20 20)" /> <ellipse cx="20" cy="10" rx="5" ry="9" fill="var(--primary-color)" opacity="0.3" transform="rotate(144 20 20)" /> <ellipse cx="20" cy="10" rx="5" ry="9" fill="var(--secondary-color)" opacity="0.2" transform="rotate(216 20 20)" /> <ellipse cx="20" cy="10" rx="5" ry="9" fill="var(--primary-color)" opacity="0.3" transform="rotate(288 20 20)" />
+        </svg>
+        <svg class="absolute bottom-4 right-4 opacity-20" width="40" height="40" viewbox="0 0 40 40" fill="none">
+         <circle cx="20" cy="20" r="3" fill="var(--secondary-color)" /> <ellipse cx="20" cy="10" rx="5" ry="9" fill="var(--secondary-color)" opacity="0.3" /> <ellipse cx="20" cy="10" rx="5" ry="9" fill="var(--primary-color)" opacity="0.2" transform="rotate(60 20 20)" /> <ellipse cx="20" cy="10" rx="5" ry="9" fill="var(--secondary-color)" opacity="0.3" transform="rotate(120 20 20)" /> <ellipse cx="20" cy="10" rx="5" ry="9" fill="var(--primary-color)" opacity="0.2" transform="rotate(180 20 20)" /> <ellipse cx="20" cy="10" rx="5" ry="9" fill="var(--secondary-color)" opacity="0.3" transform="rotate(240 20 20)" /> <ellipse cx="20" cy="10" rx="5" ry="9" fill="var(--primary-color)" opacity="0.2" transform="rotate(300 20 20)" />
+        </svg>
+        <h2 id="mission-title" class="font-display font-bold" style="font-size: calc(var(--base-font-size, 16) * 1px * 2);">Nossa Missão</h2>
+        <p id="mission-text" class="mt-6 leading-relaxed opacity-75 max-w-xl mx-auto" style="font-size: calc(var(--base-font-size, 16) * 1px * 1.1);">Utilizar tecnologia para aumentar a segurança e a tranquilidade durante deslocamentos cotidianos, permitindo que mulheres compartilhem seus trajetos e contem com o apoio de pessoas confiáveis.</p>
+       </div>
+      </div>
+     </section>
+     <section id="values" class="px-6 md:px-12 py-16 md:py-24">
+      <div class="max-w-4xl mx-auto">
+       <h2 class="font-display font-bold text-center scroll-reveal" style="font-size: calc(var(--base-font-size, 16) * 1px * 2.2);">Nossos Valores</h2>
+       <div class="mt-12 grid grid-cols-2 md:grid-cols-5 gap-5">
+        <div class="scroll-reveal flex flex-col items-center text-center p-5 rounded-2xl transition-all hover:scale-105" style="background-color: var(--surface-color); border: 1px solid rgba(168,130,200,0.08);">
+         <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));">
+          <i data-lucide="shield-check" style="width:18px;height:18px;color:white;"></i>
+         </div><span class="mt-3 font-semibold text-sm">Segurança</span>
+        </div>
+        <div class="scroll-reveal flex flex-col items-center text-center p-5 rounded-2xl transition-all hover:scale-105" style="background-color: var(--surface-color); border: 1px solid rgba(168,130,200,0.08);">
+         <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));">
+          <i data-lucide="heart" style="width:18px;height:18px;color:white;"></i>
+         </div><span class="mt-3 font-semibold text-sm">Empatia</span>
+        </div>
+        <div class="scroll-reveal flex flex-col items-center text-center p-5 rounded-2xl transition-all hover:scale-105" style="background-color: var(--surface-color); border: 1px solid rgba(168,130,200,0.08);">
+         <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));">
+          <i data-lucide="cpu" style="width:18px;height:18px;color:white;"></i>
+         </div><span class="mt-3 font-semibold text-sm">Tecnologia</span>
+        </div>
+        <div class="scroll-reveal flex flex-col items-center text-center p-5 rounded-2xl transition-all hover:scale-105" style="background-color: var(--surface-color); border: 1px solid rgba(168,130,200,0.08);">
+         <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));">
+          <i data-lucide="lock" style="width:18px;height:18px;color:white;"></i>
+         </div><span class="mt-3 font-semibold text-sm">Confiança</span>
+        </div>
+        <div class="scroll-reveal col-span-2 md:col-span-1 flex flex-col items-center text-center p-5 rounded-2xl transition-all hover:scale-105" style="background-color: var(--surface-color); border: 1px solid rgba(168,130,200,0.08);">
+         <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));">
+          <i data-lucide="globe" style="width:18px;height:18px;color:white;"></i>
+         </div><span class="mt-3 font-semibold text-sm">Impacto Social</span>
+        </div>
+       </div>
+      </div>
+     </section>
+     <section id="support" class="px-6 md:px-12 py-16 md:py-24 relative">
+      <div class="max-w-4xl mx-auto">
+       <h2 id="support-title" class="font-display font-bold text-center scroll-reveal" style="font-size: calc(var(--base-font-size, 16) * 1px * 2.2); margin-bottom: 1.5rem;">Ajude Aurora a Crescer</h2>
+       <div class="scroll-reveal rounded-3xl p-8 md:p-12 relative overflow-hidden" style="background: linear-gradient(135deg, rgba(168,130,200,0.08), rgba(232,164,184,0.08)); border: 2px solid rgba(168,130,200,0.15); backdrop-filter: blur(10px);"><!-- Decorative Flower Accents -->
+        <svg class="absolute top-6 right-6 opacity-15" width="50" height="50" viewbox="0 0 50 50" fill="none">
+         <circle cx="25" cy="25" r="4" fill="var(--primary-color)" /> <ellipse cx="25" cy="15" rx="6" ry="10" fill="var(--primary-color)" opacity="0.3" /> <ellipse cx="25" cy="15" rx="6" ry="10" fill="var(--secondary-color)" opacity="0.2" transform="rotate(60 25 25)" /> <ellipse cx="25" cy="15" rx="6" ry="10" fill="var(--primary-color)" opacity="0.3" transform="rotate(120 25 25)" /> <ellipse cx="25" cy="15" rx="6" ry="10" fill="var(--secondary-color)" opacity="0.2" transform="rotate(180 25 25)" /> <ellipse cx="25" cy="15" rx="6" ry="10" fill="var(--primary-color)" opacity="0.3" transform="rotate(240 25 25)" /> <ellipse cx="25" cy="15" rx="6" ry="10" fill="var(--secondary-color)" opacity="0.2" transform="rotate(300 25 25)" />
+        </svg>
+        <svg class="absolute bottom-6 left-6 opacity-15" width="50" height="50" viewbox="0 0 50 50" fill="none">
+         <circle cx="25" cy="25" r="4" fill="var(--secondary-color)" /> <ellipse cx="25" cy="15" rx="6" ry="10" fill="var(--secondary-color)" opacity="0.3" /> <ellipse cx="25" cy="15" rx="6" ry="10" fill="var(--primary-color)" opacity="0.2" transform="rotate(72 25 25)" /> <ellipse cx="25" cy="15" rx="6" ry="10" fill="var(--secondary-color)" opacity="0.3" transform="rotate(144 25 25)" /> <ellipse cx="25" cy="15" rx="6" ry="10" fill="var(--primary-color)" opacity="0.2" transform="rotate(216 25 25)" /> <ellipse cx="25" cy="15" rx="6" ry="10" fill="var(--secondary-color)" opacity="0.3" transform="rotate(288 25 25)" />
+        </svg>
+        <div class="relative z-10">
+         <p id="support-description" class="text-center leading-relaxed opacity-75 max-w-2xl mx-auto mb-8" style="font-size: calc(var(--base-font-size, 16) * 1px * 1.05);">Aurora é um projeto independente com propósito social. Sua contribuição nos ajuda a melhorar e alcançar mais pessoas.</p>
+         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <div class="rounded-2xl p-6" style="background-color: var(--surface-color); border: 1px solid rgba(168,130,200,0.1); text-align: center;">
+           <div class="text-3xl font-display font-bold mb-2" style="color: var(--primary-color);">
+            R$ 5
+           </div>
+           <p class="opacity-60 text-sm mb-4">Contribuição</p>
+           <p class="text-xs opacity-50">Nos ajuda a cobrir custos básicos</p>
+          </div>
+          <div class="rounded-2xl p-6" style="background-color: var(--surface-color); border: 1px solid rgba(168,130,200,0.1); text-align: center;">
+           <div class="text-3xl font-display font-bold mb-2" style="color: var(--secondary-color);">
+            R$ 20
+           </div>
+           <p class="opacity-60 text-sm mb-4">Apoiador</p>
+           <p class="text-xs opacity-50">Apoia o desenvolvimento contínuo</p>
+          </div>
+          <div class="rounded-2xl p-6" style="background-color: var(--surface-color); border: 1px solid rgba(168,130,200,0.1); text-align: center;">
+           <div class="text-3xl font-display font-bold mb-2" style="color: var(--primary-color);">
+            R$ 50+
+           </div>
+           <p class="opacity-60 text-sm mb-4">Protetor</p>
+           <p class="text-xs opacity-50">Garante a sustentabilidade do projeto</p>
+          </div>
+         </div>
+         <div class="flex flex-col sm:flex-row gap-4 justify-center items-center"><button class="aurora-btn px-8 py-3 rounded-2xl font-semibold flex items-center gap-2" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); color: white;"> <i data-lucide="heart" style="width:18px;height:18px;"></i> <span>Apoiar Aurora</span> </button> <button class="aurora-btn px-8 py-3 rounded-2xl font-semibold flex items-center gap-2 border-2" style="background-color: transparent; border-color: var(--primary-color); color: var(--primary-color);"> <i data-lucide="info" style="width:18px;height:18px;"></i> <span>Saiba Mais</span> </button>
+         </div>
+        </div>
+       </div>
+      </div>
+     </section>
+     <section class="px-6 md:px-12 py-16 md:py-24">
+      <div class="max-w-2xl mx-auto text-center scroll-reveal">
+       <div class="rounded-3xl p-10 md:p-14" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));">
+        <h2 class="font-display font-bold text-white" style="font-size: calc(var(--base-font-size, 16) * 1px * 2);">Sua segurança importa</h2>
+        <p class="mt-4 text-white opacity-85 max-w-md mx-auto" style="font-size: calc(var(--base-font-size, 16) * 1px * 1.05);">Aurora está sendo desenvolvido com cuidado para trazer mais tranquilidade ao seu dia a dia.</p><button class="aurora-btn mt-8 px-8 py-4 rounded-2xl font-semibold flex items-center gap-2 mx-auto" style="background-color: var(--surface-color); color: var(--primary-color);"> <i data-lucide="sparkles" style="width:18px;height:18px;"></i> <span>Em breve</span> </button>
+       </div>
+      </div>
+     </section>
+    </main>
+    <section id="developer" class="px-6 md:px-12 py-16 md:py-24 relative">
+     <div class="max-w-5xl mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10 items-center">
+       <div class="md:col-span-2 scroll-reveal">
+        <div class="rounded-3xl p-8 md:p-12 relative overflow-hidden" style="background-color: var(--surface-color); border: 1px solid rgba(168,130,200,0.1); box-shadow: 0 20px 60px -20px rgba(168,130,200,0.15);">
+         <svg class="absolute top-4 left-4 opacity-10" width="50" height="50" viewbox="0 0 50 50" fill="none">
+          <circle cx="25" cy="25" r="5" fill="var(--primary-color)" /> <ellipse cx="25" cy="12" rx="7" ry="12" fill="var(--primary-color)" opacity="0.2" /> <ellipse cx="25" cy="12" rx="7" ry="12" fill="var(--secondary-color)" opacity="0.15" transform="rotate(60 25 25)" /> <ellipse cx="25" cy="12" rx="7" ry="12" fill="var(--primary-color)" opacity="0.2" transform="rotate(120 25 25)" /> <ellipse cx="25" cy="12" rx="7" ry="12" fill="var(--secondary-color)" opacity="0.15" transform="rotate(180 25 25)" /> <ellipse cx="25" cy="12" rx="7" ry="12" fill="var(--primary-color)" opacity="0.2" transform="rotate(240 25 25)" /> <ellipse cx="25" cy="12" rx="7" ry="12" fill="var(--secondary-color)" opacity="0.15" transform="rotate(300 25 25)" />
+         </svg>
+         <h2 id="developer-name" class="font-display font-bold scroll-reveal" style="font-size: calc(var(--base-font-size, 16) * 1px * 2); color: var(--primary-color);">Diogo Gonçalves Silva</h2>
+         <p class="mt-2 font-semibold opacity-70" style="font-size: calc(var(--base-font-size, 16) * 1px * 1.05);">Desenvolvedor Full Stack | Criador da Aurora</p>
+         <div class="mt-6 border-t border-b" style="border-color: rgba(168,130,200,0.1); padding: 1.5rem 0;"><id="developer-bio" class="leading-relaxed opacity-75" style="font-size: calc(var(--base-font-size, 16) * 1px * 0.95);">
+           Apaixonado por tecnologia e sempre em busca de aprendizado e evolução contínua. Focado em aprimorar minhas habilidades e contribuir de forma significativa.
+           <p></p>
+          </id="developer-bio">
+         </div>
+        </div>
+       </div>
+       <div class="md:col-span-1 scroll-reveal">
+        <div class="flex flex-col gap-6">
+         <div class="rounded-2xl p-6 text-center transition-all hover:scale-105 cursor-pointer" style="background-color: var(--surface-color); border: 1px solid rgba(168,130,200,0.1); box-shadow: 0 10px 30px -10px rgba(168,130,200,0.15);"><a href="https://www.linkedin.com/in/diogo-silva-31b435328/" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center gap-3" style="text-decoration: none;">
+           <div class="w-16 h-16 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, #0A66C2, #0052CC);"><i data-lucide="linkedin" style="width:32px;height:32px;color:white;"></i>
+           </div>
+           <div>
+            <p class="font-semibold opacity-80">LinkedIn</p>
+            <p class="text-xs opacity-60">Conecte-se</p>
+           </div></a>
+         </div>
+         <div class="rounded-2xl p-6 text-center transition-all hover:scale-105 cursor-pointer" style="background-color: var(--surface-color); border: 1px solid rgba(168,130,200,0.1); box-shadow: 0 10px 30px -10px rgba(168,130,200,0.15);"><a href="https://github.com/AlexRX1" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center gap-3" style="text-decoration: none;">
+           <div class="w-16 h-16 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, #1F2937, #111827);"><i data-lucide="github" style="width:32px;height:32px;color:white;"></i>
+           </div>
+           <div>
+            <p class="font-semibold opacity-80">GitHub</p>
+            <p class="text-xs opacity-60">Veja Meus Projetos</p>
+           </div></a>
+         </div>
+         <div class="rounded-2xl p-6 text-center transition-all hover:scale-105 cursor-pointer" style="background-color: var(--surface-color); border: 1px solid rgba(168,130,200,0.1); box-shadow: 0 10px 30px -10px rgba(168,130,200,0.15);"><a href="https://www.instagram.com/dioggo_gs/" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center gap-3" style="text-decoration: none;">
+           <div class="w-16 h-16 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, #E1306C, #FD1D1D);"><i data-lucide="instagram" style="width:32px;height:32px;color:white;"></i>
+           </div>
+           <div>
+            <p class="font-semibold opacity-80">Instagram</p>
+            <p class="text-xs opacity-60">Acompanhe</p>
+           </div></a>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section>
+    <footer class="px-6 md:px-12 py-10 text-center border-t" style="border-color: rgba(168,130,200,0.1);">
+     <div class="flex items-center justify-center gap-2 opacity-50">
+      <svg width="20" height="20" viewbox="0 0 36 36" fill="none">
+       <circle cx="18" cy="18" r="4" fill="var(--primary-color)" /> <ellipse cx="18" cy="10" rx="4" ry="7" fill="var(--primary-color)" opacity="0.2" /> <ellipse cx="18" cy="10" rx="4" ry="7" fill="var(--secondary-color)" opacity="0.15" transform="rotate(72 18 18)" /> <ellipse cx="18" cy="10" rx="4" ry="7" fill="var(--primary-color)" opacity="0.2" transform="rotate(144 18 18)" /> <ellipse cx="18" cy="10" rx="4" ry="7" fill="var(--secondary-color)" opacity="0.15" transform="rotate(216 18 18)" /> <ellipse cx="18" cy="10" rx="4" ry="7" fill="var(--primary-color)" opacity="0.2" transform="rotate(288 18 18)" />
+      </svg><span class="text-sm">Aurora — Sempre alguém cuidando de você.</span>
+     </div>
+    </footer>
+   </div>
+  </div>
+  <script>
+
+  const defaultConfig = {
+    background_color: '#FAF7FC',
+    surface_color: '#FFFFFF',
+    text_color: '#3D2B50',
+    primary_color: '#A882C8',
+    secondary_color: '#E8A4B8',
+    font_family: 'Cormorant Garamond',
+    font_size: 16,
+    hero_title: 'Aurora',
+    hero_subtitle: 'Sempre alguém cuidando de você.',
+    hero_description: 'Segurança preventiva para seus deslocamentos diários. Aurora conecta você a pessoas de confiança em tempo real.',
+    cta_button_text: 'Comece Agora',
+    features_title: 'Como o Aurora protege você',
+    feature_1_title: 'Compartilhamento de Trajeto',
+    feature_1_desc: 'Compartilhe sua localização em tempo real com pessoas de confiança durante seus deslocamentos.',
+    feature_2_title: 'Rede de Confiança',
+    feature_2_desc: 'Cadastre contatos que serão notificados automaticamente em caso de qualquer situação incomum.',
+    feature_3_title: 'Alerta Inteligente',
+    feature_3_desc: 'Sistema de alertas preventivos que identifica desvios de rota e situações que merecem atenção.',
+    how_it_works_title: '3 Passos Simples',
+    mission_title: 'Nossa Missão',
+    mission_text: 'Utilizar tecnologia para aumentar a segurança e a tranquilidade durante deslocamentos cotidianos, permitindo que mulheres compartilhem seus trajetos e contem com o apoio de pessoas confiáveis.',
+    support_title: 'Ajude Aurora a Crescer',
+    support_description: 'Aurora é um projeto independente com propósito social. Sua contribuição nos ajuda a melhorar e alcançar mais pessoas.',
+    developer_name: 'Diogo Silva',
+    developer_bio: 'Desenvolvedor em início de carreira com experiência prática em desenvolvimento Web e sistemas internos, atuando com HTML, CSS, Bootstrap, JavaScript e integração de APIs. Vivência em ambientes corporativos com suporte técnico a colaboradores, automação de processos e desenvolvimento de aplicações utilizando FlutterFlow, Supabase e N8N. Experiência no suporte e customização de sistemas CRM Odoo, contribuindo para melhoria de processos e aderência às regras de negócio. Busco evoluir tecnicamente agregando valor com soluções eficientes e aprendizado contínuo.'
+  };
+
+  function applyConfig(config) {
+    const root = document.documentElement;
+
+    
+    root.style.setProperty('--bg-color', config.background_color || defaultConfig.background_color);
+    root.style.setProperty('--surface-color', config.surface_color || defaultConfig.surface_color);
+    root.style.setProperty('--text-color', config.text_color || defaultConfig.text_color);
+    root.style.setProperty('--primary-color', config.primary_color || defaultConfig.primary_color);
+    root.style.setProperty('--secondary-color', config.secondary_color || defaultConfig.secondary_color);
+
+    const customFont = config.font_family || defaultConfig.font_family;
+    const displayStack = `${customFont}, Georgia, serif`;
+    const bodyStack = `'DM Sans', system-ui, sans-serif`;
+    document.querySelectorAll('.font-display').forEach(el => { el.style.fontFamily = displayStack; });
+    document.getElementById('aurora-app').style.fontFamily = bodyStack;
+
+    
+    const baseSize = config.font_size || defaultConfig.font_size;
+    root.style.setProperty('--base-font-size', baseSize);
+
+    
+    const appEl = document.getElementById('aurora-app');
+    appEl.style.backgroundColor = config.background_color || defaultConfig.background_color;
+    appEl.style.color = config.text_color || defaultConfig.text_color;
+
+    
+    const heroTitle = document.getElementById('hero-title');
+    if (heroTitle) heroTitle.textContent = config.hero_title || defaultConfig.hero_title;
+
+    const heroSub = document.getElementById('hero-subtitle');
+    if (heroSub) heroSub.textContent = config.hero_subtitle || defaultConfig.hero_subtitle;
+
+    const heroDesc = document.getElementById('hero-description');
+    if (heroDesc) heroDesc.textContent = config.hero_description || defaultConfig.hero_description;
+
+    const ctaText = document.getElementById('cta-text');
+    if (ctaText) ctaText.textContent = config.cta_button_text || defaultConfig.cta_button_text;
+
+    const featTitle = document.getElementById('features-title');
+    if (featTitle) featTitle.textContent = config.features_title || defaultConfig.features_title;
+
+    const feat1Title = document.getElementById('feature-1-title');
+    if (feat1Title) feat1Title.textContent = config.feature_1_title || defaultConfig.feature_1_title;
+
+    const feat1Desc = document.getElementById('feature-1-desc');
+    if (feat1Desc) feat1Desc.textContent = config.feature_1_desc || defaultConfig.feature_1_desc;
+
+    const feat2Title = document.getElementById('feature-2-title');
+    if (feat2Title) feat2Title.textContent = config.feature_2_title || defaultConfig.feature_2_title;
+
+    const feat2Desc = document.getElementById('feature-2-desc');
+    if (feat2Desc) feat2Desc.textContent = config.feature_2_desc || defaultConfig.feature_2_desc;
+
+    const feat3Title = document.getElementById('feature-3-title');
+    if (feat3Title) feat3Title.textContent = config.feature_3_title || defaultConfig.feature_3_title;
+
+    const feat3Desc = document.getElementById('feature-3-desc');
+    if (feat3Desc) feat3Desc.textContent = config.feature_3_desc || defaultConfig.feature_3_desc;
+
+    const howTitle = document.getElementById('how-it-works-title');
+    if (howTitle) howTitle.textContent = config.how_it_works_title || defaultConfig.how_it_works_title;
+
+    const missTitle = document.getElementById('mission-title');
+    if (missTitle) missTitle.textContent = config.mission_title || defaultConfig.mission_title;
+
+    const missText = document.getElementById('mission-text');
+    if (missText) missText.textContent = config.mission_text || defaultConfig.mission_text;
+
+    const supTitle = document.getElementById('support-title');
+    if (supTitle) supTitle.textContent = config.support_title || defaultConfig.support_title;
+
+    const supDesc = document.getElementById('support-description');
+    if (supDesc) supDesc.textContent = config.support_description || defaultConfig.support_description;
+
+    const devName = document.getElementById('developer-name');
+    if (devName) devName.textContent = config.developer_name || defaultConfig.developer_name;
+
+    const devBio = document.getElementById('developer-bio');
+    if (devBio) devBio.textContent = config.developer_bio || defaultConfig.developer_bio;
+
+    
+    const navLogo = document.getElementById('nav-logo-text');
+    if (navLogo) navLogo.style.color = config.primary_color || defaultConfig.primary_color;
+  }
+
+  
+  if (window.elementSdk) {
+    window.elementSdk.init({
+      defaultConfig,
+      onConfigChange: async (config) => {
+        applyConfig(config);
+      },
+      mapToCapabilities: (config) => ({
+        recolorables: [
+          {
+            get: () => config.background_color || defaultConfig.background_color,
+            set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+          },
+          {
+            get: () => config.surface_color || defaultConfig.surface_color,
+            set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+          },
+          {
+            get: () => config.primary_color || defaultConfig.primary_color,
+            set: (v) => { config.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); }
+          },
+          {
+            get: () => config.secondary_color || defaultConfig.secondary_color,
+            set: (v) => { config.secondary_color = v; window.elementSdk.setConfig({ secondary_color: v }); }
+          }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => config.font_family || defaultConfig.font_family,
+          set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+        },
+        fontSizeable: {
+          get: () => config.font_size || defaultConfig.font_size,
+          set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+        }
+      }),
+      mapToEditPanelValues: (config) => new Map([
+        ['hero_title', config.hero_title || defaultConfig.hero_title],
+        ['hero_subtitle', config.hero_subtitle || defaultConfig.hero_subtitle],
+        ['hero_description', config.hero_description || defaultConfig.hero_description],
+        ['cta_button_text', config.cta_button_text || defaultConfig.cta_button_text],
+        ['features_title', config.features_title || defaultConfig.features_title],
+        ['feature_1_title', config.feature_1_title || defaultConfig.feature_1_title],
+        ['feature_1_desc', config.feature_1_desc || defaultConfig.feature_1_desc],
+        ['feature_2_title', config.feature_2_title || defaultConfig.feature_2_title],
+        ['feature_2_desc', config.feature_2_desc || defaultConfig.feature_2_desc],
+        ['feature_3_title', config.feature_3_title || defaultConfig.feature_3_title],
+        ['feature_3_desc', config.feature_3_desc || defaultConfig.feature_3_desc],
+        ['how_it_works_title', config.how_it_works_title || defaultConfig.how_it_works_title],
+        ['mission_title', config.mission_title || defaultConfig.mission_title],
+        ['mission_text', config.mission_text || defaultConfig.mission_text],
+        ['support_title', config.support_title || defaultConfig.support_title],
+        ['support_description', config.support_description || defaultConfig.support_description],
+        ['developer_name', config.developer_name || defaultConfig.developer_name],
+        ['developer_bio', config.developer_bio || defaultConfig.developer_bio]
+      ])
+    });
+  }
+
+  
+  applyConfig(defaultConfig);
+
+  
+  document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+    const menu = document.getElementById('mobile-menu');
+    menu.classList.toggle('hidden');
+  });
+
+  
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.scroll-reveal').forEach(el => observer.observe(el));
+
+  
+  lucide.createIcons();
+
+  
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+        
+        document.getElementById('mobile-menu').classList.add('hidden');
+      }
+    });
+  });
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9dbd8f3823a7784c',t:'MTc3MzQzMTM0MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
